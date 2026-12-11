@@ -194,4 +194,14 @@
   .no-print {
     display: none !important;
   }
+
+  body,
+  .app-shell {
+    background: #fff !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
 }

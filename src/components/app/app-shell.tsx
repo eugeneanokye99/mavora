@@ -121,8 +121,8 @@ export function AppShell({ user, navigation, pharmacyName, children }: AppShellP
   );
 
   return (
-    <div className="min-h-svh bg-muted/25">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+    <div className="app-shell min-h-svh bg-muted/25">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
           <Link href="/" aria-label="Mavora Pharmacy home">
             <Logo />
@@ -132,8 +132,8 @@ export function AppShell({ user, navigation, pharmacyName, children }: AppShellP
         {sidebarFooter}
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
+      <div className="lg:pl-64 print:pl-0">
+        <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -213,7 +213,7 @@ export function AppShell({ user, navigation, pharmacyName, children }: AppShellP
 
       {/* Mobile navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         aria-label="Primary"
       >
         <div className="grid grid-cols-5">

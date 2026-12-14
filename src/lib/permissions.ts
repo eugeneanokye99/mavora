@@ -230,6 +230,7 @@ export const ROLE_PRESETS: RolePreset[] = [
       "purchase_order:read",
       "supplier:read",
       "customer:read",
+      "customer:write",
       "report:read",
       "report:financial",
       "report:export",

@@ -59,6 +59,7 @@ type PosTerminalProps = {
   products: PosProduct[];
   customers: PosCustomer[];
   prescriptions: PosPrescription[];
+  initialPrescriptionId?: string;
   cashierName: string;
   canDiscount: boolean;
   canOverrideDiscount: boolean;
@@ -91,6 +92,7 @@ export function PosTerminal({
   products,
   customers,
   prescriptions,
+  initialPrescriptionId,
   cashierName,
   canDiscount,
   canOverrideDiscount,
@@ -102,7 +104,7 @@ export function PosTerminal({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [customerId, setCustomerId] = useState("");
-  const [prescriptionId, setPrescriptionId] = useState("");
+  const [prescriptionId, setPrescriptionId] = useState(initialPrescriptionId ?? "");
   const [notes, setNotes] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -263,6 +265,41 @@ export function PosTerminal({
     });
   }
 
+  /** Copies the remaining quantities of the linked prescription into the cart. */
+  function addPrescriptionItems() {
+    if (!selectedPrescription) return;
+
+    setLines((current) => {
+      const next = [...current];
+
+      for (const item of selectedPrescription.items) {
+        const product = productById.get(item.productId);
+        if (!product) continue;
+
+        const maximum = Math.floor(product.stock);
+        if (maximum < 1) continue;
+
+        // The POS sells whole units (bottles, vials, tablets), so round the
+        // remaining prescribed quantity down and never exceed shelf stock.
+        // Fractional remainders cannot be rung up here and are skipped.
+        const desired = Math.min(Math.floor(item.remaining), maximum);
+        if (desired < 1) continue;
+        const index = next.findIndex((line) => line.productId === product.id);
+
+        if (index >= 0) {
+          next[index] = {
+            ...next[index],
+            quantity: Math.max(next[index].quantity, desired),
+          };
+        } else {
+          next.push({ productId: product.id, quantity: desired, discount: "" });
+        }
+      }
+
+      return next;
+    });
+  }
+
   function changeQuantity(productId: string, quantity: number) {
     const product = productById.get(productId);
     if (!product) return;
@@ -394,10 +431,28 @@ export function PosTerminal({
             <option value="">No prescription linked</option>
             {prescriptions.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {entry.reference} · {entry.patientName}
+                {entry.reference} · {entry.patientName} ·{" "}
+                {entry.status === "PARTIALLY_DISPENSED"
+                  ? "partial"
+                  : entry.status === "VERIFIED"
+                    ? "verified"
+                    : "received"}
               </option>
             ))}
           </NativeSelect>
+          {selectedPrescription && selectedPrescription.items.length > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full justify-start"
+              onClick={addPrescriptionItems}
+            >
+              <Plus className="size-4" aria-hidden />
+              Add {selectedPrescription.items.length} prescribed item
+              {selectedPrescription.items.length === 1 ? "" : "s"} (remaining)
+            </Button>
+          ) : null}
           {rxEntries.length > 0 ? (
             <p className="text-xs text-warning">
               {rxEntries.length} prescription-only line

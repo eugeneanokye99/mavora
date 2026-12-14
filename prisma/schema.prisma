@@ -982,7 +982,7 @@ model Sale {
   customer       Customer?     @relation(fields: [customerId], references: [id])
   patientId      String?
   patient        Patient?      @relation(fields: [patientId], references: [id])
-  prescriptionId String?       @unique
+  prescriptionId String?
   prescription   Prescription? @relation(fields: [prescriptionId], references: [id])
   cashierId      String
   cashier        User          @relation("SaleCashier", fields: [cashierId], references: [id])
@@ -1006,6 +1006,7 @@ model Sale {
   @@index([cashierId, soldAt])
   @@index([customerId])
   @@index([status])
+  @@index([prescriptionId])
 }
 
 model SaleItem {
@@ -1126,7 +1127,7 @@ model Prescription {
   dispensing   DispensingRecord[]
   documents    PrescriptionDocument[]
   restrictedEntries RestrictedMedicineRegister[]
-  sale         Sale?
+  sales        Sale[]
 
   @@index([status, createdAt])
   @@index([patientId])

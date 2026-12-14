@@ -24,11 +24,16 @@ type PrescriptionRow = {
   reference: string;
   status: string;
   patient: { firstName: string; lastName: string };
-  items: { productId: string }[];
+  items: { productId: string; quantityPrescribed: unknown; quantityDispensed: unknown }[];
 };
 
-async function PosContent() {
+async function PosContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePagePermission("sale:create");
+  const filters = await searchParams;
+
+  const requestedPrescription = Array.isArray(filters.prescription)
+    ? filters.prescription[0]
+    : filters.prescription;
 
   const canReadPrescriptions = userCan(user, "prescription:read");
 
@@ -85,7 +90,6 @@ async function PosContent() {
       ? prisma.prescription.findMany({
           where: {
             status: { in: ["RECEIVED", "VERIFIED", "PARTIALLY_DISPENSED"] },
-            sale: { is: null },
           },
           orderBy: { createdAt: "desc" },
           take: 50,
@@ -94,7 +98,13 @@ async function PosContent() {
             reference: true,
             status: true,
             patient: { select: { firstName: true, lastName: true } },
-            items: { select: { productId: true } },
+            items: {
+              select: {
+                productId: true,
+                quantityPrescribed: true,
+                quantityDispensed: true,
+              },
+            },
           },
         })
       : Promise.resolve<PrescriptionRow[]>([]),
@@ -124,13 +134,34 @@ async function PosContent() {
     balance: customer.balance.toString(),
   }));
 
-  const prescriptions: PosPrescription[] = prescriptionRows.map((prescription) => ({
-    id: prescription.id,
-    reference: prescription.reference,
-    status: prescription.status,
-    patientName: `${prescription.patient.firstName} ${prescription.patient.lastName}`,
-    productIds: prescription.items.map((item) => item.productId),
-  }));
+  const prescriptions: PosPrescription[] = prescriptionRows
+    .map((prescription) => {
+      const items = prescription.items
+        .map((item) => ({
+          productId: item.productId,
+          remaining:
+            Math.round(
+              (Number(item.quantityPrescribed) - Number(item.quantityDispensed)) * 1000,
+            ) / 1000,
+        }))
+        .filter((item) => item.remaining > 0);
+
+      return {
+        id: prescription.id,
+        reference: prescription.reference,
+        status: prescription.status,
+        patientName: `${prescription.patient.firstName} ${prescription.patient.lastName}`,
+        productIds: items.map((item) => item.productId),
+        items,
+      };
+    })
+    .filter((prescription) => prescription.items.length > 0);
+
+  const initialPrescriptionId = prescriptions.some(
+    (prescription) => prescription.id === requestedPrescription,
+  )
+    ? requestedPrescription
+    : undefined;
 
   return (
     <div className="space-y-4 pb-16 lg:pb-0">
@@ -143,6 +174,7 @@ async function PosContent() {
         products={products}
         customers={customers}
         prescriptions={prescriptions}
+        initialPrescriptionId={initialPrescriptionId}
         cashierName={user.name}
         canDiscount={userCan(user, "sale:discount")}
         canOverrideDiscount={userCan(user, "sale:discount:override")}
@@ -154,7 +186,11 @@ async function PosContent() {
   );
 }
 
-export default function PosPage() {
+export default function PosPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <Suspense
       fallback={
@@ -167,7 +203,7 @@ export default function PosPage() {
         </div>
       }
     >
-      <PosContent />
+      <PosContent searchParams={searchParams} />
     </Suspense>
   );
 }

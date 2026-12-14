@@ -28,7 +28,15 @@ export async function createSaleAction(formData: FormData): Promise<ActionState>
       revalidatePath("/inventory/batches");
       revalidatePath("/inventory/movements");
       revalidatePath("/products");
+      revalidatePath("/prescriptions");
+      revalidatePath("/patients");
       revalidatePath("/");
+      if (result.prescriptionId) {
+        revalidatePath(`/prescriptions/${result.prescriptionId}`);
+      }
+      if (result.patientId) {
+        revalidatePath(`/patients/${result.patientId}`);
+      }
 
       redirect(`/sales/${result.saleId}?created=1`);
     },

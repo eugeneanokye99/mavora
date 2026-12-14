@@ -86,6 +86,22 @@ export function formatPercent(value: number, digits = 1): string {
   return `${value.toFixed(digits)}%`;
 }
 
+/** Whole-year age from a date of birth, e.g. "34 yrs". */
+export function formatAge(value: Date | string | null | undefined): string {
+  if (!value) return "—";
+  const dob = new Date(value);
+  if (Number.isNaN(dob.getTime())) return "—";
+
+  const today = new Date();
+  let years = today.getUTCFullYear() - dob.getUTCFullYear();
+  const monthDelta = today.getUTCMonth() - dob.getUTCMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && today.getUTCDate() < dob.getUTCDate())) {
+    years -= 1;
+  }
+
+  return years < 0 ? "—" : `${years} yrs`;
+}
+
 /** Converts a currency string from an input into integer pesewas. */
 export function pesewasFromInput(value: string): bigint {
   const normalized = value.replace(/[^0-9.-]/g, "");

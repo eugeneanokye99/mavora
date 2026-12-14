@@ -30,4 +30,5 @@ export type PosPrescription = {
   status: string;
   patientName: string;
   productIds: string[];
+  items: { productId: string; remaining: number }[];
 };

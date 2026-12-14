@@ -68,6 +68,8 @@ export type CheckoutResult = {
   total: string;
   changeDue: string;
   balanceDue: string;
+  prescriptionId: string | null;
+  patientId: string | null;
 };
 
 /**
@@ -174,17 +176,9 @@ export async function checkoutSale(
           throw new ActionError("That prescription no longer exists.");
         }
 
-        if (prescription) {
-          const linked = await tx.sale.findUnique({
-            where: { prescriptionId: prescription.id },
-            select: { number: true },
-          });
-          if (linked) {
-            throw new ActionError(
-              `Prescription ${prescription.reference} is already linked to sale ${linked.number}.`,
-            );
-          }
-        }
+        // A prescription can be dispensed across several sales, so an existing
+        // linked sale is not a blocker. Per-item prescribed quantities still
+        // cap how much can leave the shelf in total.
 
         // Pharmacy-only medicines may be sold without a prescription in a
         // registered pharmacy; only prescription-only and controlled products
@@ -655,6 +649,8 @@ export async function checkoutSale(
           total: money(totalPesewas),
           changeDue: money(Math.max(0, tenderedPesewas - totalPesewas)),
           balanceDue: money(balancePesewas),
+          prescriptionId: prescription?.id ?? null,
+          patientId: prescription?.patientId ?? input.patientId ?? null,
         };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 20_000 },

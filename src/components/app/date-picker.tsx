@@ -16,6 +16,7 @@ type DatePickerProps = {
   disabled?: boolean;
   clearable?: boolean;
   className?: string;
+  onChange?: (date: Date | undefined) => void;
 };
 
 /** Date picker that submits an ISO `yyyy-mm-dd` value under `name`. */
@@ -26,6 +27,7 @@ export function DatePicker({
   disabled,
   clearable = false,
   className,
+  onChange,
 }: DatePickerProps) {
   const [date, setDate] = useState<Date | undefined>(defaultValue ?? undefined);
   const [open, setOpen] = useState(false);
@@ -61,6 +63,7 @@ export function DatePicker({
             onSelect={(value) => {
               setDate(value ?? undefined);
               setOpen(false);
+              onChange?.(value ?? undefined);
             }}
             autoFocus
           />
@@ -71,7 +74,10 @@ export function DatePicker({
           type="button"
           variant="ghost"
           size="icon-sm"
-          onClick={() => setDate(undefined)}
+          onClick={() => {
+            setDate(undefined);
+            onChange?.(undefined);
+          }}
           aria-label="Clear date"
         >
           <X className="size-3.5" aria-hidden />

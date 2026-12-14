@@ -1,3 +1,5 @@
+import type { ChangeEvent } from "react";
+
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +11,7 @@ type MoneyInputProps = {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 /** Currency input. The value is submitted as a decimal string, e.g. "12.50". */
@@ -20,6 +23,7 @@ export function MoneyInput({
   required,
   disabled,
   className,
+  onChange,
 }: MoneyInputProps) {
   return (
     <div className={cn("relative", className)}>
@@ -36,6 +40,7 @@ export function MoneyInput({
         placeholder={placeholder}
         required={required}
         disabled={disabled}
+        onChange={onChange}
         className="tabular pl-10"
       />
     </div>
@@ -53,6 +58,7 @@ type QuantityInputProps = {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 export function QuantityInput({
@@ -66,6 +72,7 @@ export function QuantityInput({
   required,
   disabled,
   className,
+  onChange,
 }: QuantityInputProps) {
   return (
     <div className={cn("relative", className)}>
@@ -80,6 +87,7 @@ export function QuantityInput({
         placeholder={placeholder}
         required={required}
         disabled={disabled}
+        onChange={onChange}
         className={cn("tabular", unit && "pr-14")}
       />
       {unit ? (

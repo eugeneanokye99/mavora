@@ -10,6 +10,7 @@ import {
   Pencil,
   Phone,
   Plus,
+  Undo2,
 } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
@@ -104,6 +105,19 @@ async function SupplierDetailContent({
           status: true,
         },
       },
+      returns: {
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          number: true,
+          status: true,
+          reason: true,
+          total: true,
+          createdAt: true,
+          _count: { select: { items: true } },
+        },
+      },
     },
   });
 
@@ -126,6 +140,7 @@ async function SupplierDetailContent({
   const outstanding = toNumber(payables._sum.amount) - toNumber(payables._sum.amountPaid);
   const canWrite = userCan(user, "supplier:write");
   const canOrder = userCan(user, "purchase_order:write");
+  const canReturn = userCan(user, "supplier_return:write");
   const isActive = supplier.status === "ACTIVE";
   const isBlacklisted = supplier.status === "BLACKLISTED";
 
@@ -370,6 +385,94 @@ async function SupplierDetailContent({
               getRowKey={(invoice) => invoice.id}
               emptyTitle="No supplier invoices"
               emptyDescription="An invoice is opened automatically when a delivery records an invoice number."
+            />
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-sm font-semibold">Recent returns</h2>
+              <Link
+                href={`/supplier-returns?q=${encodeURIComponent(supplier.name)}`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                All returns
+              </Link>
+            </div>
+            <DataTable
+              columns={[
+                {
+                  key: "number",
+                  header: "Return",
+                  cell: (entry: {
+                    id: string;
+                    number: string;
+                    reason: string;
+                    createdAt: Date;
+                    _count: { items: number };
+                  }) => (
+                    <div className="min-w-0">
+                      <Link
+                        href={`/supplier-returns/${entry.id}`}
+                        className="block truncate font-medium text-foreground hover:text-primary"
+                      >
+                        {entry.number}
+                      </Link>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {formatDate(entry.createdAt)} · {entry._count.items} batch
+                        {entry._count.items === 1 ? "" : "es"}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  key: "reason",
+                  header: "Reason",
+                  hideBelow: "md",
+                  cell: (entry: { reason: string }) => (
+                    <span className="block max-w-xs truncate text-sm text-muted-foreground">{entry.reason}</span>
+                  ),
+                },
+                {
+                  key: "total",
+                  header: "Value",
+                  align: "right",
+                  cell: (entry: { total: unknown }) => (
+                    <span className="tabular text-sm">{formatMoney(entry.total)}</span>
+                  ),
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  align: "right",
+                  cell: (entry: { status: string }) => <StatusBadge status={entry.status} />,
+                },
+              ]}
+              rows={
+                supplier.returns as Array<{
+                  id: string;
+                  number: string;
+                  status: string;
+                  reason: string;
+                  total: unknown;
+                  createdAt: Date;
+                  _count: { items: number };
+                }>
+              }
+              getRowKey={(entry) => entry.id}
+              emptyTitle="No returns to this supplier"
+              emptyDescription="Draft a supplier return when damaged or incorrect goods need to go back."
+              emptyAction={
+                canReturn ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    render={<Link href={`/supplier-returns/new?supplierId=${supplier.id}`} />}
+                  >
+                    <Undo2 className="size-4" aria-hidden />
+                    New return
+                  </Button>
+                ) : undefined
+              }
             />
           </section>
 

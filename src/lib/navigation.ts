@@ -19,6 +19,7 @@ export type NavIcon =
   | "dashboard"
   | "pos"
   | "sales"
+  | "returns"
   | "prescriptions"
   | "customers"
   | "patients"
@@ -32,6 +33,7 @@ export type NavIcon =
   | "purchase-orders"
   | "goods-receipts"
   | "invoices"
+  | "supplier-returns"
   | "expenses"
   | "cash"
   | "reports"
@@ -47,6 +49,7 @@ export const NAVIGATION: NavGroup[] = [
       { label: "Dashboard", href: "/", icon: "dashboard", permission: "dashboard:read" },
       { label: "Point of sale", href: "/pos", icon: "pos", permission: "sale:create", shortLabel: "POS" },
       { label: "Sales", href: "/sales", icon: "sales", permission: "sale:read" },
+      { label: "Returns", href: "/returns", icon: "returns", permission: "sale:refund" },
     ],
   },
   {
@@ -70,6 +73,7 @@ export const NAVIGATION: NavGroup[] = [
       { label: "Purchase orders", href: "/purchase-orders", icon: "purchase-orders", permission: "purchase_order:read" },
       { label: "Goods receipts", href: "/goods-receipts", icon: "goods-receipts", permission: "goods_receipt:read" },
       { label: "Supplier invoices", href: "/supplier-invoices", icon: "invoices", permission: "supplier_payment:read" },
+      { label: "Supplier returns", href: "/supplier-returns", icon: "supplier-returns", permission: "supplier_return:write" },
     ],
   },
   {

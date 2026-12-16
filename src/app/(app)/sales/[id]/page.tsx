@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ReceiptText } from "lucide-react";
+import { ArrowLeft, ReceiptText, RotateCcw } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
-import { requirePagePermission } from "@/lib/auth-session";
+import { requirePagePermission, userCan } from "@/lib/auth-session";
 import { formatDateTime, formatMoney, formatQuantity, toNumber } from "@/lib/format";
 import {
   SALE_PAYMENT_METHOD_LABELS,
@@ -29,7 +29,7 @@ async function SaleContent({
   params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;
 }) {
-  await requirePagePermission("sale:read");
+  const user = await requirePagePermission("sale:read");
 
   const { id } = await params;
   const filters = await searchParams;
@@ -86,6 +86,17 @@ async function SaleContent({
             },
           },
         },
+        returns: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            number: true,
+            status: true,
+            reason: true,
+            refundAmount: true,
+            createdAt: true,
+          },
+        },
       },
     }),
     prisma.pharmacyProfile.findUnique({ where: { id: "default" } }),
@@ -107,6 +118,12 @@ async function SaleContent({
           actions={
             <>
               <PrintButton />
+              {sale.status !== "VOIDED" && userCan(user, "sale:refund") ? (
+                <Button variant="outline" size="sm" render={<Link href={`/returns/new?saleId=${sale.id}`} />}>
+                  <RotateCcw className="size-4" aria-hidden />
+                  Return items
+                </Button>
+              ) : null}
               <Button size="sm" render={<Link href="/pos" />}>
                 <ReceiptText className="size-4" aria-hidden />
                 New sale
@@ -318,6 +335,28 @@ async function SaleContent({
               Notes
             </p>
             <p className="text-sm text-foreground">{sale.notes}</p>
+          </section>
+        ) : null}
+
+        {sale.returns.length > 0 ? (
+          <section className="mt-4 space-y-1.5 border-t border-border pt-3">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Returns
+            </p>
+            <ul className="space-y-1 text-sm">
+              {sale.returns.map((entry) => (
+                <li key={entry.id} className="flex items-center justify-between gap-3">
+                  <Link
+                    href={`/returns/${entry.id}`}
+                    className="min-w-0 truncate text-muted-foreground hover:text-primary"
+                  >
+                    <span className="font-mono text-foreground">{entry.number}</span>
+                    <span className="text-muted-foreground"> · {entry.reason}</span>
+                  </Link>
+                  <span className="tabular shrink-0">{formatMoney(entry.refundAmount)}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 

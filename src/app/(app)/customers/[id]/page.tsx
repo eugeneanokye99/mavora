@@ -202,10 +202,11 @@ async function CustomerDetailContent({
   ].sort((a, b) => a.at.getTime() - b.at.getTime() || (a.debit > 0 ? -1 : 1));
 
   let running = 0;
-  const withRunning: LedgerEntry[] = entries.map((entry) => {
+  const withRunning: LedgerEntry[] = [];
+  for (const entry of entries) {
     running += entry.debit - entry.credit;
-    return { ...entry, running };
-  });
+    withRunning.push({ ...entry, running });
+  }
 
   const ledgerBalance = running;
   const ledgerRows = withRunning.slice(-LEDGER_WINDOW).reverse();

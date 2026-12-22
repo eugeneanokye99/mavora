@@ -15,8 +15,6 @@ import {
   getExpensesByCategory,
 } from "@/lib/services/reports";
 
-export const dynamic = "force-dynamic";
-
 function unauthorized() {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
@@ -53,7 +51,7 @@ export async function GET(
   const url = new URL(request.url);
   const filters = Object.fromEntries(url.searchParams.entries());
   const section = (filters.section ?? "").trim();
-  const { from, to, range } = resolveRange(filters);
+  const { from, to } = resolveRange(filters);
   const stamp = `${from.toISOString().slice(0, 10)}-to-${to.toISOString().slice(0, 10)}`;
 
   if (kind === "sales") {

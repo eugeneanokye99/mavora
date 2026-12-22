@@ -76,11 +76,18 @@ export async function runAction(
 }
 
 /** Plain form values that are safe to serialise back to the client. */
-function submittedValues(formData: FormData): Record<string, string> {
-  const values: Record<string, string> = {};
+function submittedValues(formData: FormData): Record<string, string | string[]> {
+  const values: Record<string, string | string[]> = {};
 
   for (const [key, value] of formData.entries()) {
-    if (typeof value === "string") values[key] = value;
+    if (typeof value !== "string") continue;
+
+    const existing = values[key];
+    if (existing === undefined) {
+      values[key] = value;
+    } else {
+      values[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];
+    }
   }
 
   // Changes on every submission so the form can remount and refill itself

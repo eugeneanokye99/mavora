@@ -137,6 +137,7 @@ export function PrescriptionForm({
       ) : null}
 
       <PrescriptionFields
+        prescriptionId={prescriptionId}
         patients={patients}
         products={products}
         defaults={defaults}
@@ -148,12 +149,14 @@ export function PrescriptionForm({
 }
 
 function PrescriptionFields({
+  prescriptionId,
   patients,
   products,
   defaults,
   submitted,
   errors,
 }: {
+  prescriptionId?: string;
   patients: PrescriptionPatientOption[];
   products: PrescriptionProductOption[];
   defaults: PrescriptionDefaults;

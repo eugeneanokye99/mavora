@@ -8,7 +8,6 @@ import { formatMoney, formatQuantity, toNumber } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
 import { DataTable, Pagination, TableToolbar, type DataColumn } from "@/components/app/data-table";
 import { StatusBadge } from "@/components/app/status-badge";
-import { EmptyState } from "@/components/app/empty-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/app/native-select";

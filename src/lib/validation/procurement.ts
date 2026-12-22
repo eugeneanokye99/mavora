@@ -12,11 +12,6 @@ const optionalText = z
   .optional()
   .transform((value) => (value ? value : undefined));
 
-const optionalId = z
-  .string()
-  .trim()
-  .optional()
-  .transform((value) => (value ? value : undefined));
 
 const optionalIsoDate = z
   .string()

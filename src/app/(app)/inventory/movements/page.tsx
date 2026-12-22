@@ -5,7 +5,6 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/auth-session";
 import { formatDateTime, formatQuantity, toNumber } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/app/page-header";
 import { DataTable, Pagination, TableToolbar, type DataColumn } from "@/components/app/data-table";
 import { StatusBadge } from "@/components/app/status-badge";

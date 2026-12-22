@@ -4,7 +4,7 @@ import { PackageMinus, Plus, Search, Store, Truck, Undo2 } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/auth-session";
-import { formatDateTime, formatMoney, formatNumber, toNumber } from "@/lib/format";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
 import { DataTable, Pagination, TableToolbar, type DataColumn } from "@/components/app/data-table";

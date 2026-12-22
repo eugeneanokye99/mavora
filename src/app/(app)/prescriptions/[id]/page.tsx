@@ -8,7 +8,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   Pencil,
-  Pills,
+  Pill,
   ReceiptText,
   ShieldAlert,
   ShoppingCart,
@@ -424,7 +424,7 @@ async function PrescriptionDetailContent({
           label="Medicines"
           value={formatNumber(prescription.items.length)}
           hint={`${formatQuantity(totalPrescribed)} units prescribed`}
-          icon={Pills}
+          icon={Pill}
         />
         <StatCard
           label="Outstanding"

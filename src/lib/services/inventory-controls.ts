@@ -7,6 +7,7 @@ import { writeAudit } from "@/lib/audit";
 import type { CurrentUser } from "@/lib/auth-session";
 import { nextDocumentNumber } from "@/lib/document-number";
 import {
+  ADJUSTMENT_REASON_LABELS,
   ADJUSTMENT_REASON_OPTIONS,
   type StockAdjustmentInput,
   type StockCountSaveInput,
@@ -27,9 +28,11 @@ const REASON_BY_VALUE = new Map(
   ADJUSTMENT_REASON_OPTIONS.map((option) => [option.value, option] as const),
 );
 
-const REASON_BY_LABEL = new Map(
-  ADJUSTMENT_REASON_OPTIONS.map((option) => [option.label, option] as const),
-);
+function reasonMovement(reason: string) {
+  if (reason === ADJUSTMENT_REASON_LABELS.DAMAGE) return "DAMAGE" as const;
+  if (reason === ADJUSTMENT_REASON_LABELS.EXPIRY_WRITE_OFF) return "EXPIRY_WRITE_OFF" as const;
+  return "ADJUSTMENT" as const;
+}
 
 /**
  * Batches that may still be written down or corrected. Depleted and returned
@@ -240,13 +243,7 @@ export async function approveStockAdjustment(
           );
         }
 
-        const option = REASON_BY_LABEL.get(adjustment.reason);
-        const movementType =
-          option?.movement === "DAMAGE"
-            ? "DAMAGE"
-            : option?.movement === "EXPIRY_WRITE_OFF"
-              ? "EXPIRY_WRITE_OFF"
-              : "ADJUSTMENT";
+        const movementType = reasonMovement(adjustment.reason);
 
         const productIds = new Set<string>();
         const touched: { batchNumber: string; delta: number }[] = [];

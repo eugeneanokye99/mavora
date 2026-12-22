@@ -37,6 +37,7 @@ export type NavIcon =
   | "expenses"
   | "cash"
   | "reports"
+  | "notifications"
   | "staff"
   | "roles"
   | "settings"
@@ -95,6 +96,7 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Administration",
     items: [
+      { label: "Notifications", href: "/notifications", icon: "notifications", permission: "notification:read" },
       { label: "Staff", href: "/staff", icon: "staff", permission: "user:read" },
       { label: "Roles & permissions", href: "/roles", icon: "roles", permission: "role:manage" },
       { label: "Settings", href: "/settings", icon: "settings", permission: "settings:read" },

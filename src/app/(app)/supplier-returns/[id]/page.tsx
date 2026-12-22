@@ -14,7 +14,7 @@ import { ConfirmAction } from "@/components/app/confirm-action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cancelSupplierReturnAction, completeSupplierReturnAction } from "../../actions";
+import { cancelSupplierReturnAction, completeSupplierReturnAction } from "../actions";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -67,12 +67,12 @@ async function SupplierReturnDetailContent({
           id: true,
           quantity: true,
           unitCost: true,
-          product: { select: { name: true, sku: true, unit: true } },
           batch: {
             select: {
               batchNumber: true,
               expiryDate: true,
               availableQty: true,
+              product: { select: { name: true, sku: true, unit: true } },
               location: { select: { name: true } },
             },
           },
@@ -90,9 +90,9 @@ async function SupplierReturnDetailContent({
 
   const rows: LineRow[] = supplierReturn.items.map((item) => ({
     id: item.id,
-    productName: item.product.name,
-    sku: item.product.sku,
-    unit: item.product.unit,
+    productName: item.batch.product.name,
+    sku: item.batch.product.sku,
+    unit: item.batch.product.unit,
     batchNumber: item.batch.batchNumber,
     expiryDate: item.batch.expiryDate,
     locationName: item.batch.location.name,

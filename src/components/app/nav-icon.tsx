@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BarChart3,
+  Bell,
   Boxes,
   ClipboardCheck,
   ClipboardList,
@@ -50,6 +51,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   expenses: Wallet,
   cash: Vault,
   reports: BarChart3,
+  notifications: Bell,
   staff: Users,
   roles: ShieldCheck,
   settings: Settings,

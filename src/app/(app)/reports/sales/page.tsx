@@ -153,7 +153,7 @@ async function SalesReportContent({ searchParams }: { searchParams: Promise<Sear
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total sales" value={formatMoney(summary.totalSales)} hint={`${formatNumber(summary.transactionCount)} transactions`} icon={Banknote} tone="success" />
-        <StatCard label="Gross profit (est.)" value={formatMoney(summary.grossProfitEstimate)} hint={`Cost basis from sold batch cost`} icon={TrendingUp} tone="primary" />
+        <StatCard label="Gross profit (est.)" value={formatMoney(summary.grossProfitEstimate)} hint={`Cost basis from sold batch cost`} icon={TrendingUp} tone="info" />
         <StatCard label="Average basket" value={formatMoney(summary.averageBasket)} hint={`${formatNumber(summary.itemsSold)} items sold`} icon={ReceiptText} tone="info" />
         <StatCard label="Discounts / refunds" value={formatMoney(summary.discountTotal + summary.refundTotal)} hint={`${formatMoney(summary.discountTotal)} discounts, ${formatMoney(summary.refundTotal)} refunds`} icon={Users} tone="warning" />
       </div>

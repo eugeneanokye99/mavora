@@ -346,7 +346,7 @@ async function main() {
     });
   }
 
-  for (const [index, name] of CATEGORIES.entries()) {
+  for (const [, name] of CATEGORIES.entries()) {
     await prisma.productCategory.upsert({
       where: { name },
       update: {},

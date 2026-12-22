@@ -128,7 +128,7 @@ async function FinancialReportContent({ searchParams }: { searchParams: Promise<
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Revenue" value={formatMoney(summary.revenue)} hint="Completed sales (excl. voided)" icon={CircleDollarSign} tone="success" />
-        <StatCard label="Gross profit" value={formatMoney(summary.grossProfit)} hint={`${formatPercent(margin)} margin`} icon={TrendingUp} tone="primary" />
+        <StatCard label="Gross profit" value={formatMoney(summary.grossProfit)} hint={`${formatPercent(margin)} margin`} icon={TrendingUp} tone="info" />
         <StatCard label="Expenses" value={formatMoney(summary.expenses)} hint="Recorded operating expenses" icon={TrendingDown} tone="warning" />
         <StatCard label="Net profit" value={formatMoney(summary.netProfit)} hint={`${formatPercent(netMargin)} net margin`} icon={Wallet} tone={summary.netProfit >= 0 ? "success" : "danger"} />
       </div>

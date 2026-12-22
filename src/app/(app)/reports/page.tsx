@@ -5,7 +5,6 @@ import { BarChart3, Boxes, CircleDollarSign, Download, TrendingUp } from "lucide
 import { requirePagePermission, userCan } from "@/lib/auth-session";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function ReportsContent() {

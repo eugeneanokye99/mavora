@@ -35,7 +35,7 @@ export async function closeCashSessionAction(formData: FormData): Promise<Action
 
       if (!input.sessionId) throw new ActionError("Missing cash session identifier.");
 
-      const result = await closeCashSession(input, user);
+      await closeCashSession(input, user);
 
       revalidatePath("/cash");
       revalidatePath(`/cash/${input.sessionId}`);

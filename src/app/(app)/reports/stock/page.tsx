@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import { Suspense } from "react";
+
 import { AlertTriangle, Boxes, CalendarClock, Download } from "lucide-react";
 
 import { requirePagePermission, userCan } from "@/lib/auth-session";
@@ -43,7 +44,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       header: "Product",
       cell: (r) => (
         <div className="min-w-0">
-          <Link href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</Link>
+          <a href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</a>
           <span className="block text-xs text-muted-foreground">{r.sku}</span>
         </div>
       ),
@@ -59,7 +60,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       header: "Product",
       cell: (r) => (
         <div className="min-w-0">
-          <Link href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</Link>
+          <a href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</a>
           <span className="block text-xs text-muted-foreground">{r.sku}</span>
         </div>
       ),
@@ -75,7 +76,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       header: "Product / batch",
       cell: (r) => (
         <div className="min-w-0">
-          <Link href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.productName}</Link>
+          <a href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.productName}</a>
           <span className="block text-xs text-muted-foreground">{r.sku} · Batch {r.batchNumber}</span>
         </div>
       ),
@@ -102,7 +103,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       header: "Product",
       cell: (r) => (
         <div className="min-w-0">
-          <Link href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</Link>
+          <a href={`/products/${r.productId}`} className="block truncate font-medium text-foreground hover:text-primary">{r.name}</a>
           <span className="block text-xs text-muted-foreground">{r.sku}</span>
         </div>
       ),
@@ -121,7 +122,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
         backLabel="Reports"
         actions={
           canExport ? (
-            <Button variant="outline" size="sm" render={<a href="/api/v1/reports/stock?section=valuation" />}>
+            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/api/v1/reports/stock?section=valuation" prefetch={false} />}>
               <Download className="size-4" aria-hidden />
               Export valuation CSV
             </Button>
@@ -130,7 +131,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Inventory value (cost)" value={formatMoney(valuation.totalCost)} hint={`${formatNumber(valuation.rows.length)} active products`} icon={Boxes} tone="primary" />
+        <StatCard label="Inventory value (cost)" value={formatMoney(valuation.totalCost)} hint={`${formatNumber(valuation.rows.length)} active products`} icon={Boxes} tone="info" />
         <StatCard label="Selling value" value={formatMoney(valuation.totalSelling)} hint="At current batch selling prices" icon={Boxes} tone="success" />
         <StatCard label="Low / out of stock" value={formatNumber(lowCount)} hint={`${formatNumber(outCount)} out of stock`} icon={AlertTriangle} tone={lowCount > 0 ? "warning" : "success"} />
         <StatCard label="Expiry value at risk" value={formatMoney(expiringValue)} hint={`Within ${expiryDays} days · ${formatMoney(deadValue)} dead stock`} icon={CalendarClock} tone={expiringValue > 0 ? "danger" : "success"} />
@@ -163,7 +164,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3 border-b">
           <CardTitle className="text-sm">Low stock / reorder needed</CardTitle>
-          {canExport ? <Button variant="ghost" size="sm" render={<a href="/api/v1/reports/stock?section=low" />}>Export CSV</Button> : null}
+          {canExport ? <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/api/v1/reports/stock?section=low" prefetch={false} />}>Export CSV</Button> : null}
         </CardHeader>
         <CardContent className="p-0">
           <DataTable columns={lowColumns} rows={lowStock} getRowKey={(r) => r.productId} emptyTitle="No low-stock products" emptyDescription="Products at or below reorder level will appear here." />
@@ -173,7 +174,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3 border-b">
           <CardTitle className="text-sm">Expiry risk (next {expiryDays} days, includes expired)</CardTitle>
-          {canExport ? <Button variant="ghost" size="sm" render={<a href={`/api/v1/reports/stock?section=expiry&days=${expiryDays}`} />}>Export CSV</Button> : null}
+          {canExport ? <Button variant="ghost" size="sm" nativeButton={false} render={<a href={`/api/v1/reports/stock?section=expiry&days=${expiryDays}`} />}>Export CSV</Button> : null}
         </CardHeader>
         <CardContent className="p-0">
           <DataTable columns={expiryColumns} rows={expiring} getRowKey={(r) => r.batchId} emptyTitle="No expiring batches" emptyDescription="Batches expiring within the selected window will appear here." />
@@ -183,7 +184,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3 border-b">
           <CardTitle className="text-sm">Dead stock (no sale in {deadDays} days)</CardTitle>
-          {canExport ? <Button variant="ghost" size="sm" render={<a href={`/api/v1/reports/stock?section=dead&days=${deadDays}`} />}>Export CSV</Button> : null}
+          {canExport ? <Button variant="ghost" size="sm" nativeButton={false} render={<a href={`/api/v1/reports/stock?section=dead&days=${deadDays}`} />}>Export CSV</Button> : null}
         </CardHeader>
         <CardContent className="p-0">
           <DataTable columns={deadColumns} rows={deadStock} getRowKey={(r) => r.productId} emptyTitle="No dead stock found" emptyDescription="Products with on-hand stock but no recent sales will appear here." />
@@ -193,7 +194,7 @@ async function StockReportContent({ searchParams }: { searchParams: Promise<Sear
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3 border-b">
           <CardTitle className="text-sm">Stock valuation (active, non-expired)</CardTitle>
-          {canExport ? <Button variant="ghost" size="sm" render={<a href="/api/v1/reports/stock?section=valuation" />}>Export CSV</Button> : null}
+          {canExport ? <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/api/v1/reports/stock?section=valuation" prefetch={false} />}>Export CSV</Button> : null}
         </CardHeader>
         <CardContent className="p-0">
           <DataTable columns={valuationColumns} rows={valuation.rows.slice(0, 50)} getRowKey={(r) => r.productId} emptyTitle="No stock on hand" emptyDescription="Active products with stock value will appear here." footer={<div className="px-3 py-2 text-xs text-muted-foreground">Showing top 50 by cost value. Export CSV for the full list.</div>} />
